@@ -41,7 +41,7 @@ Every run prints a **coverage line**: the share of results from African sources 
 
 Question: *The evolution of sign-out culture and recurring loss of student lives at Olabisi Onabanjo University, Ogun State*, limited to work published between 2015 and 2025.
 
-In our first run, 20% of the results from the global search alone came from African sources. In citation-equity's ranked list, 60% did. The list included studies on African Journals Online, Sabinet and Nigerian university journals about students' week and sign-out practices, campus cultism and student conflict in Ogun State. Most of these are cited rarely or not at all, so a citation-ranked tool would push them down or leave them out.
+In the published run, none of the 10 results from the global search alone came from African journal, university or news websites. Some were African studies, but reached through generic doi.org links. In citation-equity's top 15, 12 did. They include six Nigerian newspaper reports from 2015 and 2016 on the deaths of OOU students, among them a student who died on his last day in school and the road accident that killed 11 OOU students. The global search returned none of these reports. The list also includes rarely cited studies on African Journals Online and in Nigerian university journals about sign-out practices, campus cultism and student conflict in Ogun State.
 
 Full output: [`examples/oou-sign-out-2015-2025.md`](examples/oou-sign-out-2015-2025.md)
 
