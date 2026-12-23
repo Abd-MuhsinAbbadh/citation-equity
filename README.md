@@ -33,9 +33,17 @@ Then it ranks the merged list with a formula you can read in one place ([`rank_s
 - **Diversity:** after two results from the same site, more are dropped, so one website can't fill the list.
 - **Citation count is never used.**
 
-You can limit results to a publication period (`--from 2015 --to 2025`). With `--snapshots`, the local-record pages are read as they were at the end of that period, using Exa's snapshots, which matters for news pages that have since changed or disappeared.
+You can limit results to a publication period (`--from 2015 --to 2025`). With `--snapshots`, the local-record pages are read as they were at the end of that period, using Exa's snapshots, which matters for news pages that have since changed or disappeared. How far back snapshots go depends on your Exa plan; if a date is out of range, citation-equity uses the current pages instead.
 
 Every run prints a **coverage line**: the share of results from African sources in the global search alone, compared with citation-equity's list. That makes the bias measurable for any question.
+
+## Example: sign-out culture at OOU, 2015–2025
+
+Question: *The evolution of sign-out culture and recurring loss of student lives at Olabisi Onabanjo University, Ogun State*, limited to work published between 2015 and 2025.
+
+In our first run, 20% of the results from the global search alone came from African sources. In citation-equity's ranked list, 60% did. The list included studies on African Journals Online, Sabinet and Nigerian university journals about students' week and sign-out practices, campus cultism and student conflict in Ogun State. Most of these are cited rarely or not at all, so a citation-ranked tool would push them down or leave them out.
+
+Full output: [`examples/oou-sign-out-2015-2025.md`](examples/oou-sign-out-2015-2025.md)
 
 ## Quick start
 
@@ -44,7 +52,7 @@ git clone https://github.com/Abd-MuhsinAbbadh/citation-equity.git
 cd citation-equity
 pip install -r requirements.txt
 cp .env.example .env        # then put your Exa API key in .env
-python citation_equity.py "The evolution of sign-out culture and recurring loss of student lives at Olabisi Onabanjo University, Ogun State" --from 2015 --to 2025 --snapshots
+python citation_equity.py "The evolution of sign-out culture and recurring loss of student lives at Olabisi Onabanjo University, Ogun State" --from 2015 --to 2025 --snapshots --out examples/oou-sign-out-2015-2025.md
 ```
 
 Save the full results as JSON:

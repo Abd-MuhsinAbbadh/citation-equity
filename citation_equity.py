@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -37,6 +38,18 @@ def domain_of(url: str) -> str:
 
 def matches(domain: str, domains: list[str]) -> bool:
     return any(domain == d or domain.endswith("." + d) for d in domains)
+
+
+def clean(text: str | None) -> str:
+    """Flatten page text into one readable line: no markdown headings, bullets or extra spaces."""
+    if not text:
+        return ""
+    text = re.sub(r"(?m)^\s*(#+|[-*]|\.\.\.)\s*", " ", text)
+    return re.sub(r"\s+", " ", text).strip(" .")
+
+
+def title_key(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", title.lower().split("|")[0]).strip()
 
 
 def iso_start(year: str | None) -> str | None:
@@ -74,11 +87,19 @@ class Retriever:
         self.per_pass = per_pass
 
     def _search(self, query: str, **kw):
-        contents = {"highlights": {"num_sentences": 3, "highlights_per_url": 1}}
+        contents = {"highlights": {"max_characters": 400}}
         if kw.pop("snapshot_as_of", None):
             contents["snapshot_as_of"] = kw["end_published_date"]
         kw = {k: v for k, v in kw.items() if v is not None}
-        return self.exa.search(query, num_results=self.per_pass, contents=contents, **kw).results
+        try:
+            return self.exa.search(query, num_results=self.per_pass, contents=contents, **kw).results
+        except Exception as e:
+            # Snapshot lookback depends on the Exa plan; fall back to current pages instead of losing the search
+            if "snapshot_as_of" in contents and ("snapshot" in str(e).lower() or "FEATURE_DISABLED" in str(e)):
+                print("[info] Snapshots for that date aren't available on this Exa plan; using current pages.", file=sys.stderr)
+                contents.pop("snapshot_as_of")
+                return self.exa.search(query, num_results=self.per_pass, contents=contents, **kw).results
+            raise
 
     def passes(self, question: str, start: str | None, end: str | None, snapshots: bool):
         dates = dict(start_published_date=iso_start(start), end_published_date=iso_end(end))
@@ -94,7 +115,7 @@ class Retriever:
 
     def run(self, question: str, start: str | None = None, end: str | None = None,
             snapshots: bool = False) -> tuple[list[Source], dict[str, list[Source]]]:
-        merged: dict[str, Source] = {}
+        merged: dict[str, Source] = {}      # keyed by normalised title, so one paper found at two URLs counts once
         by_pass: dict[str, list[Source]] = {}
         african_domains = self.sources["african_scholarship"] + self.sources["local_record"]
 
@@ -110,16 +131,24 @@ class Retriever:
                 # Exa may or may not return a score; rank position is always available
                 rel = float(r.score) if getattr(r, "score", None) is not None else 1 - rank / n
                 dom = domain_of(r.url)
-                hl = (getattr(r, "highlights", None) or [""])[0] or ""
-                s = merged.get(r.url) or Source(
-                    url=r.url, title=(r.title or r.url).strip(), domain=dom,
-                    published=(r.published_date or "")[:10] or None, snippet=hl.strip(),
-                    african=matches(dom, african_domains) or dom.endswith((".ng", ".gh", ".ke", ".za", ".ug", ".tz", ".rw", ".sn")),
-                )
-                s.found_by.append(name)
+                title = clean(r.title) or r.url
+                key = title_key(title) or r.url
+                african = matches(dom, african_domains) or dom.endswith((".ng", ".gh", ".ke", ".za", ".ug", ".tz", ".rw", ".sn"))
+                s = merged.get(key)
+                if s is None:
+                    s = Source(url=r.url, title=title, domain=dom,
+                               published=(r.published_date or "")[:10] or None,
+                               snippet=clean((getattr(r, "highlights", None) or [""])[0]), african=african)
+                    merged[key] = s
+                elif african and not s.african:
+                    # prefer the African publisher's page over a generic link such as doi.org
+                    s.url, s.domain, s.african = r.url, dom, True
+                if name not in s.found_by:
+                    s.found_by.append(name)
                 s.relevance = max(s.relevance, rel)
-                merged[r.url] = s
-                got.append(s)
+                # keep what this search itself returned, so the coverage line compares like with like
+                got.append(Source(url=r.url, title=title, domain=dom, published=s.published,
+                                  snippet=s.snippet, found_by=[name], relevance=rel, african=african))
             by_pass[name] = got
 
         return rank_sources(list(merged.values())), by_pass
@@ -177,7 +206,7 @@ def report(question: str, ranked: list[Source], by_pass: dict[str, list[Source]]
         lines.append(f"{i}. [{s.title}]({s.url}){date}")
         lines.append(f"   {s.domain} · found by: {', '.join(s.found_by)} · score {s.score:.2f}")
         if s.snippet:
-            lines.append(f"   > {s.snippet[:300]}")
+            lines.append(f"   > {s.snippet[:300]}{'…' if len(s.snippet) > 300 else ''}")
         lines.append("")
     return "\n".join(lines)
 
@@ -193,6 +222,7 @@ def main(argv=None):
     p.add_argument("--per-pass", type=int, default=10, help="results requested from each search")
     p.add_argument("--snapshots", action="store_true", help="read local-record pages as they were at the end year (Exa snapshots)")
     p.add_argument("--json", help="also save the full results to this JSON file")
+    p.add_argument("--out", help="also save the report to this Markdown file, e.g. examples/my-topic.md")
     a = p.parse_args(argv)
 
     try:
@@ -206,7 +236,14 @@ def main(argv=None):
 
     from exa_py import Exa
     ranked, by_pass = Retriever(Exa(key), load_sources(), a.per_pass).run(a.question, a.start, a.end, a.snapshots)
-    print(report(a.question, ranked, by_pass, a.top))
+    text = report(a.question, ranked, by_pass, a.top)
+    if a.start or a.end:
+        text = text.replace("\n\n## Coverage", f"\n\nPublication period: {a.start or 'any'} to {a.end or 'any'}\n\n## Coverage", 1)
+    print(text)
+    if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(text + "\n", encoding="utf-8")
+        print(f"\nSaved to {a.out}", file=sys.stderr)
 
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
