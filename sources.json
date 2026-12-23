@@ -1,0 +1,39 @@
+{
+  "_note": "Starting lists. Add domains through a pull request. Matching includes subdomains, so 'oauife.edu.ng' also matches 'ir.oauife.edu.ng'.",
+
+  "african_scholarship": [
+    "ajol.info",
+    "journals.co.za",
+    "scielo.org.za",
+    "codesria.org",
+    "africaportal.org",
+    "researchgate.net",
+    "oauife.edu.ng",
+    "unilag.edu.ng",
+    "ui.edu.ng",
+    "abu.edu.ng",
+    "unn.edu.ng",
+    "covenantuniversity.edu.ng",
+    "funaab.edu.ng",
+    "uonbi.ac.ke",
+    "uct.ac.za",
+    "wits.ac.za",
+    "ug.edu.gh",
+    "mak.ac.ug"
+  ],
+
+  "local_record": [
+    "punchng.com",
+    "vanguardngr.com",
+    "premiumtimesng.com",
+    "thenationonlineng.net",
+    "guardian.ng",
+    "tribuneonlineng.com",
+    "dailytrust.com",
+    "thisdaylive.com",
+    "sunnewsonline.com",
+    "thecable.ng",
+    "channelstv.com",
+    "allafrica.com"
+  ]
+}
