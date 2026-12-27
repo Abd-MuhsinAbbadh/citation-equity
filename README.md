@@ -1,5 +1,7 @@
 # citation-equity
 
+[![tests](https://github.com/Abd-MuhsinAbbadh/citation-equity/actions/workflows/tests.yml/badge.svg)](https://github.com/Abd-MuhsinAbbadh/citation-equity/actions/workflows/tests.yml)
+
 **A retrieval layer for AI research assistants that ranks sources by relevance, never by citation count, so African scholarship and local historical records actually show up.**
 
 Built on [Exa](https://exa.ai). MIT licensed. Maintained by the team behind [SABABAT](https://sababat.com), an AI research platform used by more than 20,000 researchers.
@@ -41,9 +43,21 @@ Every run prints a **coverage line**: the share of results from African sources 
 
 Question: *The evolution of sign-out culture and recurring loss of student lives at Olabisi Onabanjo University, Ogun State*, limited to work published between 2015 and 2025.
 
-In the published run, none of the 10 results from the global search alone came from African journal, university or news websites. Some were African studies, but reached through generic doi.org links. In citation-equity's top 15, 12 did. They include six Nigerian newspaper reports from 2015 and 2016 on the deaths of OOU students, among them a student who died on his last day in school and the road accident that killed 11 OOU students. The global search returned none of these reports. The list also includes rarely cited studies on African Journals Online and in Nigerian university journals about sign-out practices, campus cultism and student conflict in Ogun State.
+Global search alone returned no results from African journal, university or news websites. Some were African studies, but reached through generic doi.org links. citation-equity's list adds six Nigerian newspaper reports from 2015 and 2016 on the deaths of OOU students, among them a student who died on his last day in school and the road accident that killed 11 OOU students. The global search returned none of these reports. It also adds rarely cited studies on African Journals Online and in Nigerian university journals about sign-out practices, campus cultism and student conflict in Ogun State.
 
 Full output: [`examples/oou-sign-out-2015-2025.md`](examples/oou-sign-out-2015-2025.md)
+
+## Benchmark
+
+One question proves little, so citation-equity ships with a benchmark: [15 questions](benchmark/questions.json) about specific places, periods and events in Nigeria, Ghana, Kenya, Liberia, South Africa and Uganda, from Lassa fever in Ondo State to galamsey in Ghana and FeesMustFall.
+
+For each question it records how many results from the global search alone come from African journal, university or news websites, how many of citation-equity's top 15 do, and how many of those the global search never returned.
+
+```bash
+python benchmark/run_benchmark.py
+```
+
+Latest results: [`benchmark/results.md`](benchmark/results.md). Know a question research tools get wrong? [Add it.](CONTRIBUTING.md#2-add-a-benchmark-question)
 
 ## Quick start
 
@@ -76,6 +90,15 @@ for s in ranked[:10]:
 
 Each result carries its URL, title, domain, publication date, a highlight, which searches found it, and the reasons behind its score, so your tool can show its work.
 
+## Tests
+
+```bash
+pip install pytest
+pytest -q
+```
+
+The tests use a fake search client, so they need no API key. They check that the ranking has no citation term, that one paper found at two links counts once, that one website can't fill the list, that global platforms like ResearchGate aren't counted as African, and that a snapshot limit on your Exa plan doesn't lose the news search. They run automatically on every push.
+
 ## The source lists
 
 The domains live in [`sources.json`](sources.json), not in the code. They are a starting point. If you know a journal, repository or newspaper archive that should be there, add it in a pull request.
@@ -85,7 +108,8 @@ The domains live in [`sources.json`](sources.json), not in the code. They are a 
 - [x] Three-search retrieval with relevance-first ranking
 - [x] Coverage line that measures African representation per question
 - [x] Publication-period filter and Exa snapshots for historical questions
-- [ ] A benchmark set of questions about African history, health and policy, scored against mainstream research assistants
+- [x] A benchmark of 15 questions across six African countries
+- [ ] Score the same benchmark against mainstream research assistants
 - [ ] More source lists: Francophone and Lusophone African journals, national archives, university repositories
 - [ ] Query expansion with local place names, Yoruba, Hausa and Igbo terms
 - [ ] A small HTTP API so any research assistant can call it without Python
@@ -93,7 +117,7 @@ The domains live in [`sources.json`](sources.json), not in the code. They are a 
 
 ## Contributing
 
-Issues and pull requests are welcome, especially new sources and benchmark questions where today's research assistants fail.
+Issues and pull requests are welcome, especially new sources and benchmark questions where today's research assistants fail. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
