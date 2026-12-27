@@ -57,7 +57,16 @@ For each question it records how many results from the global search alone come 
 python benchmark/run_benchmark.py
 ```
 
-Latest results: [`benchmark/results.md`](benchmark/results.md). Know a question research tools get wrong? [Add it.](CONTRIBUTING.md#2-add-a-benchmark-question)
+**Latest run (27 December 2026):**
+
+| | Results from African journal, university or news websites |
+|---|---|
+| Global search alone | 5 of 150 (3%) |
+| citation-equity | 145 of 218 (67%) |
+
+135 of citation-equity's results were never returned by the global search, and 83 came from the local news search. Full table: [`benchmark/results.md`](benchmark/results.md).
+
+**What this does and doesn't show.** The benchmark measures where results come from, not whether each one is the best answer to the question. Part of the increase comes by design, because two of the three searches target African sources. The next step is human relevance ratings for every result, so the benchmark scores quality as well as coverage. Know a question research tools get wrong? [Add it.](CONTRIBUTING.md#2-add-a-benchmark-question)
 
 ## Quick start
 
@@ -109,6 +118,7 @@ The domains live in [`sources.json`](sources.json), not in the code. They are a 
 - [x] Coverage line that measures African representation per question
 - [x] Publication-period filter and Exa snapshots for historical questions
 - [x] A benchmark of 15 questions across six African countries
+- [ ] Human relevance ratings for every benchmark result
 - [ ] Score the same benchmark against mainstream research assistants
 - [ ] More source lists: Francophone and Lusophone African journals, national archives, university repositories
 - [ ] Query expansion with local place names, Yoruba, Hausa and Igbo terms
